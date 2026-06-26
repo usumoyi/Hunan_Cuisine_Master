@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>烹饪动画测试 · 辣椒炒肉</title>
+  <link rel="stylesheet" href="./css/style.css" />
+  <style>
+    body { margin: 0; background: #2b1a0f; color: #f2e4c4; font-family: system-ui, sans-serif; }
+    .test-wrap { padding: 16px 20px; }
+    .test-bar { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+    .test-bar button {
+      background: linear-gradient(160deg,#8a5a2a,#5a3a18); color:#fff; border:2px solid #d4af37;
+      border-radius:8px; padding:8px 14px; font-size:14px; cursor:pointer;
+    }
+    .test-bar button:hover { filter: brightness(1.15); }
+    .test-stage {
+      position: relative; width: 100%; height: 560px;
+      background: linear-gradient(160deg,#3a2410,#241408);
+      border:2px solid #6b4423; border-radius:12px; overflow: hidden;
+    }
+    /* 复用 .station 样式渲染几个工位用于承载动画 */
+    .demo-note { font-size:13px; opacity:0.8; margin:8px 0 0; }
+    .demo-cook-layers { position:absolute; left:14px; bottom:12px; display:flex; gap:8px; }
+    .demo-cook-layers button { font-size:13px; padding:6px 10px; }
+  </style>
+</head>
+<body>
+  <div class="test-wrap">
+    <h2>🍳 辣椒炒肉 · 烹饪动画测试台</h2>
+    <div class="test-bar">
+      <button data-act="chop-chili">切青椒（4刀）</button>
+      <button data-act="chop-meat">切肉（4刀）</button>
+      <button data-act="stir">搅拌腌肉</button>
+      <button data-act="pour-oil">倒油（液体）</button>
+      <button data-act="pour-salt">加盐（固体）</button>
+      <button data-act="cook-garlic">下蒜（顶层）</button>
+      <button data-act="cook-meat">下肉（中层）</button>
+      <button data-act="cook-pepper">下椒（底层）</button>
+      <button data-act="toss">颠锅</button>
+      <button data-act="cook-sim">模拟炒制变色(5s)</button>
+      <button data-act="reset">重置锅</button>
+    </div>
+    <div class="test-stage">
+      <!-- 砧板 -->
+      <div class="station shape-board station--big" id="board" style="left:240px;top:300px;width:380px;height:240px;">
+        <div class="station__img"></div>
+        <div class="station__name">砧板</div>
+        <div class="station__fx" data-fx></div>
+        <div class="station__hand" data-hand>🖐️</div>
+      </div>
+      <!-- 腌肉碗 -->
+      <div class="station shape-oval is-bowl is-empty" id="marinated" style="left:560px;top:130px;width:150px;height:100px;">
+        <div class="station__img"></div>
+        <div class="station__name">腌肉碗</div>
+        <div class="station__fx" data-fx></div>
+        <div class="station__hand" data-hand>🖐️</div>
+      </div>
+      <!-- 炒锅 -->
+      <div class="station shape-wok station--big" id="wok" style="left:900px;top:330px;width:300px;height:290px;">
+        <div class="wok-handle"></div>
+        <div class="station__img"></div>
+        <div class="station__name">炒锅</div>
+        <div class="station__fx" data-fx></div>
+        <div class="station__hand" data-hand>🖐️</div>
+      </div>
+    </div>
+    <p class="demo-note">说明：本页仅用于快速验证动画视觉，不含手势识别。三图层 z 序：蒜(顶) &gt; 肉(中) &gt; 辣椒(底)。颠锅会让锅上下移动、三层不同幅度上抛，并逐次加深颜色。</p>
+  </div>
+
+  <script type="module">
+    import { playChop, playStir, playPour, cookLayers } from './js/core/cookfx.js';
+    import { img, IMG } from './js/data/assets.js';
+
+    cookLayers.setSpatula(img(IMG.spatula));
+    const wok = document.getElementById('wok');
+    const board = document.getElementById('board');
+    const bowl = document.getElementById('marinated');
+
+    const handlers = {
+      'chop-chili': () => {
+        const im = board.querySelector('.station__img'); im.style.opacity='0';
+        playChop(board, { rawImg: img(IMG.greenPeppers), cuttingImg: img(IMG.choppingGreenPeppers), doneImg: img(IMG.choppedGreenPeppers), cuts:4, knifeImg: img(IMG.knifeInHand) }).then(()=>im.style.opacity='');
+      },
+      'chop-meat': () => {
+        const im = board.querySelector('.station__img'); im.style.opacity='0';
+        playChop(board, { rawImg: img(IMG.meat), cuttingImg: img(IMG.choppingMeat), doneImg: img(IMG.choppedMeat), cuts:4, knifeImg: img(IMG.knifeInHand) }).then(()=>im.style.opacity='');
+      },
+      'stir': () => {
+        bowl.classList.remove('is-empty'); bowl.classList.add('is-filled');
+        playStir(bowl, { stirImg: img(IMG.stirringMeat), doneImg: img(IMG.saltedMeat), duration:2400 });
+      },
+      'pour-oil': () => playPour(wok, { state:'liquid', into:'wok', bottleImg: img(IMG.oil), bottle:'🛢️', color:'rgba(245,205,80,0.92)', landY:34 }),
+      'pour-salt': () => playPour(wok, { state:'solid', into:'wok', bottleImg: img(IMG.salt), bottle:'🧂', color:'rgba(255,255,255,0.95)', landY:34 }),
+      'cook-garlic': () => cookLayers.addLayer(wok, 'garlic', img(IMG.cookingGarlic)),
+      'cook-meat': () => cookLayers.addLayer(wok, 'meat', img(IMG.cookingMeat)),
+      'cook-pepper': () => cookLayers.addLayer(wok, 'pepper', img(IMG.cookingGreenPeppers)),
+      'toss': () => cookLayers.toss(wok),
+      'cook-sim': () => {
+        // 模拟正式关卡的 20s 炒制变色，这里压缩到 5s 演示
+        const dur = 5000, t0 = performance.now();
+        const tick = () => {
+          const r = Math.min(1, (performance.now() - t0) / dur);
+          cookLayers.cookProgress(wok, r);
+          if (r < 1) requestAnimationFrame(tick);
+        };
+        tick();
+      },
+      'reset': () => cookLayers.clear(wok),
+    };
+    document.querySelectorAll('.test-bar button').forEach(b => {
+      b.addEventListener('click', () => handlers[b.dataset.act] && handlers[b.dataset.act]());
+    });
+  </script>
+</body>
+</html>

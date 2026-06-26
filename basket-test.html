@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>食材篮预览 · 辣椒炒肉</title>
+  <link rel="stylesheet" href="./css/style.css" />
+  <style>
+    body { margin:0; background:#2b1a0f; color:#f2e4c4; font-family:system-ui,sans-serif; }
+    .wrap { padding:20px 26px; }
+    .row { display:flex; gap:40px; flex-wrap:wrap; margin-top:18px; }
+    .cell { position:relative; }
+    .cap { text-align:center; margin-top:30px; font-size:14px; opacity:.85; }
+    .note { font-size:13px; opacity:.7; margin-top:18px; max-width:760px; line-height:1.6; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <h2>🧺 食材篮预览（真实食材摆在篮子里）</h2>
+    <div class="row" id="row"></div>
+    <h2 style="margin-top:32px;">🍽️ 备好的菜·盘中成品（切好的菜放进 dish）</h2>
+    <div class="row" id="dishrow"></div>
+    <p class="note">说明：辣椒、猪肉是「竹篮 + 食材本体」分层叠放，食材在篮内居中、按真实比例缩放；
+       鸡蛋用抠透明的散装蛋图。下排为切好的青椒/肉叠在 dish 上的「备好的菜」效果，带落盘动画。</p>
+  </div>
+
+  <script type="module">
+    import { fitImageToBox } from './js/core/imagefit.js';
+
+    const BASE = './picture/picture/';
+    // 与 stations.js 一致的配置
+    const items = [
+      { name:'辣椒',   basket: BASE+'basket.png', foods:[
+          { img: BASE+'green_peppers.png', scale:0.52, dx:-18, dy:0 },
+          { img: BASE+'red_peppers.png',   scale:0.42, dx:20,  dy:2 },
+        ] },
+      { name:'生猪肉', basket: BASE+'basket.png', food: BASE+'meat.png',          foodScale:0.60 },
+      { name:'生鸡蛋', basket: BASE+'basket.png', food: './assets/images/egg_cut.png', foodScale:0.66 },
+    ];
+    const W = 200, H = 200;   // 放大预览，比例与 96x96 一致
+    const row = document.getElementById('row');
+
+    items.forEach((it) => {
+      const cell = document.createElement('div');
+      cell.className = 'cell';
+      const st = document.createElement('div');
+      st.className = 'station shape-circle station--img';
+      st.style.cssText = `position:relative;width:${W}px;height:${H}px;left:0;top:0;`;
+      st.innerHTML = `<div class="station__img"></div>`;
+      cell.appendChild(st);
+      const cap = document.createElement('div');
+      cap.className = 'cap'; cap.textContent = it.name;
+      cell.appendChild(cap);
+      row.appendChild(cell);
+
+      const imgEl = st.querySelector('.station__img');
+      fitImageToBox(imgEl, it.basket, W, H);
+      const foodList = it.foods ? it.foods
+        : (it.food ? [{ img: it.food, scale: it.foodScale, dx:0, dy:0, onDark: it.onDark }] : []);
+      foodList.forEach((fd) => {
+        const foodEl = document.createElement('div');
+        foodEl.className = 'station__food' + (fd.onDark ? ' station__food--deblack' : '');
+        const tx = fd.dx || 0, ty = (fd.dy || 0) - 6;
+        foodEl.style.transform = `translate(${tx}%, ${ty}%)`;
+        st.appendChild(foodEl);
+        const s = fd.scale || 0.6;
+        const pad = Math.max(0, Math.min(0.3, (1 - s) / 2));
+        fitImageToBox(foodEl, fd.img, W, H, { pad });
+      });
+    });
+
+    // —— 备好的菜·盘中成品（dish + 切好的菜叠层）——
+    const dishes = [
+      { name:'备好的青椒', food: BASE+'chopped_green_peppers.png' },
+      { name:'备好的肉',   food: BASE+'chopped_meat.png' },
+    ];
+    const DW = 230, DH = 130;   // 接近 prepped 盘的 152x80 比例放大
+    const dishrow = document.getElementById('dishrow');
+    dishes.forEach((it) => {
+      const cell = document.createElement('div');
+      cell.className = 'cell';
+      const st = document.createElement('div');
+      st.className = 'station shape-rect station--img is-bowl is-filled';
+      st.style.cssText = `position:relative;width:${DW}px;height:${DH}px;left:0;top:0;`;
+      st.innerHTML = `<div class="station__img"></div>`;
+      cell.appendChild(st);
+      const cap = document.createElement('div');
+      cap.className = 'cap'; cap.textContent = it.name;
+      cell.appendChild(cap);
+      dishrow.appendChild(cell);
+
+      fitImageToBox(st.querySelector('.station__img'), BASE+'dish.png', DW, DH);
+      const food = document.createElement('div');
+      food.className = 'dish-food';
+      st.appendChild(food);
+      fitImageToBox(food, it.food, DW, DH, { pad: 0.12 }).then((ok) => {
+        if (ok) food.classList.add('is-drop');
+      });
+    });
+  </script>
+</body>
+</html>

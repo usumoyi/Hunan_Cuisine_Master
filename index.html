@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>湘菜大师 · Hunan Food Master</title>
+  <link rel="stylesheet" href="./css/style.css" />
+
+  <!-- 手势识别依赖（CDN，全局变量 Hands / Camera / ort）。
+       需联网加载；若离线/无摄像头，游戏自动回退为 Enter 键操作。 -->
+  <script src="https://cdn.jsdelivr.net/npm/@mediapipe/camera_utils@0.3.1675466862/camera_utils.js" crossorigin="anonymous"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@mediapipe/hands@0.4.1675469240/hands.js" crossorigin="anonymous"></script>
+  <script src="https://cdn.jsdelivr.net/npm/onnxruntime-web/dist/ort.min.js"></script>
+</head>
+<body>
+  <!-- 视口包裹层：负责把固定 16:9 舞台等比缩放并居中 -->
+  <div id="viewport">
+    <!-- 固定 1280x720 的 16:9 舞台 -->
+    <div id="game-stage">
+      <!-- 俯视木质桌面背景层 -->
+      <div class="table-bg"></div>
+      <!-- 场景容器，由 SceneManager 动态注入 -->
+      <div id="scene-root"></div>
+
+      <!-- 操作提示条（全局常驻，由场景动态更新内容） -->
+      <div id="hint-bar"></div>
+    </div>
+  </div>
+
+  <!-- 摄像头输入（手势识别用，隐藏） -->
+  <video id="inputVideo" autoplay playsinline style="display:none;"></video>
+
+  <script type="module" src="./js/main.js"></script>
+</body>
+</html>
